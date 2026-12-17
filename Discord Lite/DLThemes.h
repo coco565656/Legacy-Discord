@@ -24,6 +24,7 @@ typedef enum {
     DLThemeSurfaceHover,        // list hover
     DLThemeSurfaceSelected,     // selected row
     DLThemeSurfaceBorder,
+    DLThemeSurfaceReactionMe,   // reaction pill added by the current user
     DLThemeSurfaceCount
 } DLThemeSurface;
 

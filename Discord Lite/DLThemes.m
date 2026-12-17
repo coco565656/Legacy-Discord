@@ -294,7 +294,14 @@ static NSBitmapImageRep *DLRenderGradient(NSDictionary *preset, NSSize size, NSI
         double alpha;
         DLRGB tint = light ? black : white;
         double tintAlpha = 0.0;
-        if (surface <= DLThemeSurfaceHighest) {
+        DLRGB brandBlurple = { 0.345, 0.396, 0.949 };
+        if (surface == DLThemeSurfaceReactionMe) {
+            // Official custom-theme background: the chat surface with the
+            // brand color (blurple) laid over it at 15% opacity.
+            alpha = light ? lightAlpha[DLThemeSurfaceChat] : darkAlpha[DLThemeSurfaceChat];
+            tint = brandBlurple;
+            tintAlpha = 0.15;
+        } else if (surface <= DLThemeSurfaceHighest) {
             alpha = light ? lightAlpha[surface] : darkAlpha[surface];
         } else {
             alpha = light ? lightAlpha[DLThemeSurfaceLower] : darkAlpha[DLThemeSurfaceLower];

@@ -25,11 +25,23 @@
             [NSArray array], @"mentions", nil];
 }
 
-+ (NSDictionary *)unicodeReaction {
++ (NSDictionary *)reactionWithEmoji:(NSString *)name count:(NSInteger)count me:(BOOL)me {
     return [NSDictionary dictionaryWithObjectsAndKeys:
-            [NSDictionary dictionaryWithObjectsAndKeys:@"👍", @"name", [NSNull null], @"id", nil], @"emoji",
-            [NSNumber numberWithInteger:3], @"count",
-            [NSNumber numberWithBool:NO], @"me", nil];
+            [NSDictionary dictionaryWithObjectsAndKeys:name, @"name", [NSNull null], @"id", nil], @"emoji",
+            [NSNumber numberWithInteger:count], @"count",
+            [NSNumber numberWithBool:me], @"me", nil];
+}
+
++ (NSDictionary *)unicodeReaction {
+    return [self reactionWithEmoji:@"👍" count:3 me:NO];
+}
+
++ (NSDictionary *)meReaction {
+    return [self reactionWithEmoji:@"❤️" count:2 me:YES];
+}
+
++ (NSArray *)fixtureReactions {
+    return [NSArray arrayWithObjects:[self unicodeReaction], [self meReaction], nil];
 }
 
 + (NSDictionary *)localImageAttachment {
@@ -70,7 +82,7 @@
                                                      author:replay
                                                     content:@"日本語、English, and Unicode emoji ✨ are rendered by the shared text path."
                                                   timestamp:@"2024-06-10T10:08:00.000000+00:00"] mutableCopy] autorelease];
-    [groupNewer setValue:[NSArray arrayWithObject:[self unicodeReaction]] forKey:@"reactions"];
+    [groupNewer setValue:[self fixtureReactions] forKey:@"reactions"];
 
     if ([fixtureName isEqualToString:@"channel-markdown"]) {
         NSDictionary *blocks = [self messageWithID:@"local-markdown-001"
@@ -142,7 +154,7 @@
                                                              author:mika
                                                             content:@"Reactions remain below a multiline message.\nThe second line must stay clear of the reaction row."
                                                           timestamp:@"2024-06-10T11:36:00.000000+00:00"] mutableCopy] autorelease];
-        [reactionState setObject:[NSArray arrayWithObject:[self unicodeReaction]] forKey:@"reactions"];
+        [reactionState setObject:[self fixtureReactions] forKey:@"reactions"];
         return [NSArray arrayWithObjects:reactionState, replyState, edited, nil];
     }
     if ([fixtureName isEqualToString:@"channel-layout-attachment"]) {

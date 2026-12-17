@@ -725,5 +725,37 @@ static BOOL DLCertificateIsTrustedRoot(SecCertificateRef certificate, SecTrustSe
 +(NSColor *)nativeLinkColor {
     return [NSColor colorWithCalibratedRed:0.000 green:0.659 blue:0.988 alpha:1.0];
 }
++(NSColor *)nativeBlurpleColor {
+    return [NSColor colorWithCalibratedRed:0.345 green:0.396 blue:0.949 alpha:1.0];
+}
+// Reaction "me" pill: official Discord uses brand-500 at 24% opacity for the
+// fill on the solid themes and the gradient surface with a 15% brand overlay
+// on Nitro themes. Solid themes are pre-mixed here (alpha is not usable on
+// pattern colors).
++(NSColor *)nativeReactionMeBackgroundColor {
+    if ([DLThemes isGradientThemeActive]) return [DLThemes colorForSurface:DLThemeSurfaceReactionMe];
+    NSString *theme = [[DLPreferencesHandler sharedInstance] appearanceTheme];
+    if ([theme isEqualToString:@"midnight"]) return [NSColor colorWithCalibratedRed:0.170 green:0.188 blue:0.344 alpha:1.0];
+    if ([theme isEqualToString:@"aurora"]) return [NSColor colorWithCalibratedRed:0.178 green:0.232 blue:0.357 alpha:1.0];
+    return [NSColor colorWithCalibratedRed:0.229 green:0.247 blue:0.395 alpha:1.0];
+}
++(NSColor *)nativeReactionBackgroundColor {
+    return [self nativeSelectionColor];
+}
++(NSColor *)nativeReactionHoverBackgroundColor {
+    return [self nativeHoverColor];
+}
++(NSColor *)nativeReactionTextColor {
+    return [self nativeSecondaryTextColor];
+}
++(NSColor *)nativeReactionMeTextColor {
+    // blurple-3 on the dark solid themes, blurple-26 on dark Nitro presets and
+    // brand-560 on light Nitro presets (darker than blurple-53 for contrast).
+    if ([DLThemes isGradientThemeActive]) {
+        if ([DLThemes isLightThemeActive]) return [NSColor colorWithCalibratedRed:0.278 green:0.322 blue:0.769 alpha:1.0];
+        return [NSColor colorWithCalibratedRed:0.580 green:0.659 blue:1.000 alpha:1.0];
+    }
+    return [NSColor colorWithCalibratedRed:0.875 green:0.894 blue:1.000 alpha:1.0];
+}
 
 @end

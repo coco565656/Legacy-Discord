@@ -60,6 +60,33 @@ the DevLocal view capture remains useful for deterministic local regression.
 
 ### Mac OS X 10.6.8 / Xcode 4.2 — 2026-12-17
 
+#### Reaction pills
+
+- Replaced the standard recessed reaction buttons with custom-drawn rounded
+  pills (`DLReactionButton`). A normal pill uses the selection surface, hover
+  uses `nativeHoverColor`, and a reaction added by the current account gets
+  the blurple border, pale blurple fill and blurple-tinted count text.
+- Verified the Release app builds, signs and launches on 10.6.8
+  (`artifacts/snow-leopard/screenshots/reaction-01-launch.png`).
+- Also built a temporary `LEGACY_DISCORD_LOCAL_DEV=1` x86_64 binary on 10.6.8
+  and captured the offline `channel-message-states` fixture with both a normal
+  (`👍 3`) and a self-added (`❤️ 2`) reaction in every appearance theme:
+  `reaction-02-fixture-default.png`, `reaction-02-fixture-midnight.png`,
+  `reaction-02-fixture-aurora.png`, `reaction-02-fixture-nitro_sunset.png` and
+  `reaction-02-fixture-nitro_hanami.png` under
+  `artifacts/snow-leopard/screenshots/`. Text and counts are readable in all
+  five captures, including the light `nitro:hanami` preset.
+- Local DevLocal regression (`./scripts/test-local-regression.sh --quick --screenshots`)
+  passed; theme captures are in
+  `artifacts/local-dev/screenshots/reaction-pill/` and the regression run is
+  `artifacts/local-dev/regression/20261217-230729`. Switching appearance
+  themes also redraws the existing reaction buttons via
+  `themeBackgroundsDidChange:`.
+- Not verified on device: live mouse hover feedback and clicking a reaction to
+  toggle it (pointer automation is unavailable on the test Mac); the hover
+  path uses `nativeHoverColor` and the click path keeps the existing
+  `quickReaction:` action.
+
 #### Deleting the channel being viewed
 
 - Deleted a temporary text channel (`chdel-test`) while viewing it in

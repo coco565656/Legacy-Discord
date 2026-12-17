@@ -45,11 +45,11 @@ VC はユーザーの指示があってから再開します（`docs/VOICE_PLAN.
   競合し、まれに 1 回多く即時試行が出ます（収束はするため動作に影響なし。ログ上は
   「Watchdog: reconnect loop was lost」と「Retry dropped/firing」の組み合わせで観測）。
 
-### 2. P1: 表示中のチャンネルを削除した後の画面
+### 2. P1: 表示中のチャンネルを削除した後の画面【完了 2026-12-17】
 - `DLServerMenuController showDeleteChannelDialogForChannel:` で表示中のチャンネルを削除すると、チャット欄に削除済みのチャンネルが残ります。
 - 期待: 削除後は同じサーバーの最初のテキストチャンネルを選択する（公式と同じ）。
 
-### 3. P1: リアクションボタンを Discord 風のピルにする
+### 3. P1: リアクションボタンを Discord 風のピルにする【完了 2026-12-17】
 - 現在は macOS 標準の Recessed ボタン（`ChatItemViewController` の reaction buttons）で、ライトのカラーテーマでは文字が読みにくいです。
 - 期待: 公式と同じ角丸ピル。通常は `[DLUtil nativeSelectionColor]` 系、自分が付けたものは blurple の枠と淡い塗り。ダーク・ミッドナイト・オーロラ・Nitro の全テーマで読めること。
 - 色は必ず `DLUtil` の関数経由で取ってください（Nitro テーマではパターンカラーになるため、`blendedColorWithFraction:` や `colorWithAlphaComponent:` は使わないこと。ホバーは `nativeHoverColor`）。

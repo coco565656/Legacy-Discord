@@ -82,5 +82,17 @@
 +(NSColor *)nativeMentionColor;
 +(NSColor *)nativeTagColor;
 +(NSColor *)nativeLinkColor;
+// Discord blurple used for selected/active accents such as reaction pills.
++(NSColor *)nativeBlurpleColor;
+// Reaction pill of the current user: pale blurple fill with a blurple border.
++(NSColor *)nativeReactionMeBackgroundColor;
+// Reaction count text on a pill the current user reacted to.
++(NSColor *)nativeReactionMeTextColor;
+// Reaction pill background for pills without a reaction from the current user.
++(NSColor *)nativeReactionBackgroundColor;
+// Reaction pill background while the pointer is over it.
++(NSColor *)nativeReactionHoverBackgroundColor;
+// Reaction count text on a pill the current user has not reacted to.
++(NSColor *)nativeReactionTextColor;
 
 @end

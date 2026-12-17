@@ -85,6 +85,12 @@ static NSString *DLStickerURL(NSDictionary *sticker) {
 @interface DLMessageActionButton : NSButton
 @end
 
+@interface DLReactionButton : NSButton {
+    BOOL pointerInside;
+    NSTrackingArea *hoverTrackingArea;
+}
+@end
+
 @interface DLDateDividerView : NSView {
     NSString *title;
 }
@@ -154,6 +160,104 @@ static NSString *DLStickerURL(NSDictionary *sticker) {
     [title drawAtPoint:NSMakePoint(floor(NSMidX(bounds) - titleSize.width / 2.0),
                                    floor(NSMidY(bounds) - titleSize.height / 2.0))
          withAttributes:attributes];
+}
+
+@end
+
+@implementation DLReactionButton
+
+-(void)updateTrackingAreas {
+    [super updateTrackingAreas];
+    if (hoverTrackingArea) {
+        [self removeTrackingArea:hoverTrackingArea];
+        [hoverTrackingArea release];
+        hoverTrackingArea = nil;
+    }
+    if ([self window]) {
+        NSTrackingAreaOptions options = NSTrackingMouseEnteredAndExited |
+            NSTrackingActiveInKeyWindow | NSTrackingInVisibleRect;
+        hoverTrackingArea = [[NSTrackingArea alloc] initWithRect:[self bounds]
+            options:options owner:self userInfo:nil];
+        [self addTrackingArea:hoverTrackingArea];
+    }
+}
+
+-(void)mouseEntered:(NSEvent *)event {
+    pointerInside = YES;
+    [self setNeedsDisplay:YES];
+}
+
+-(void)mouseExited:(NSEvent *)event {
+    pointerInside = NO;
+    [self setNeedsDisplay:YES];
+}
+
+-(void)drawRect:(NSRect)dirtyRect {
+    NSRect bounds = [self bounds];
+    CGFloat scale = [[DLPreferencesHandler sharedInstance] messageDisplayScale];
+    CGFloat radius = MIN(8.0 * scale, NSHeight(bounds) / 2.0);
+    BOOL selected = [self state] == NSOnState;
+    BOOL pressed = [[self cell] isHighlighted];
+    NSColor *fill;
+    NSColor *textColor;
+    if (selected) {
+        fill = [DLUtil nativeReactionMeBackgroundColor];
+        textColor = [DLUtil nativeReactionMeTextColor];
+    } else if (pointerInside || pressed) {
+        fill = [DLUtil nativeReactionHoverBackgroundColor];
+        textColor = [DLUtil nativePrimaryTextColor];
+    } else {
+        fill = [DLUtil nativeReactionBackgroundColor];
+        textColor = [DLUtil nativeReactionTextColor];
+    }
+
+    NSBezierPath *pill = [NSBezierPath bezierPathWithRoundedRect:bounds xRadius:radius yRadius:radius];
+    [fill setFill];
+    [pill fill];
+    if (selected) {
+        NSRect borderRect = NSInsetRect(bounds, 0.5, 0.5);
+        NSBezierPath *border = [NSBezierPath bezierPathWithRoundedRect:borderRect
+                                                              xRadius:MAX(0.0, radius - 0.5)
+                                                              yRadius:MAX(0.0, radius - 0.5)];
+        [border setLineWidth:1.0];
+        [[DLUtil nativeBlurpleColor] setStroke];
+        [border stroke];
+    }
+
+    NSImage *image = [self image];
+    NSString *title = [self title] ? [self title] : @"";
+    NSFont *font = [self font] ? [self font] : [NSFont systemFontOfSize:12.0 * scale];
+    NSDictionary *attributes = [NSDictionary dictionaryWithObjectsAndKeys:
+                                font, NSFontAttributeName,
+                                textColor, NSForegroundColorAttributeName, nil];
+    NSSize textSize = [title length] ? [title sizeWithAttributes:attributes] : NSZeroSize;
+    NSSize imageSize = image ? [image size] : NSZeroSize;
+    CGFloat gap = (image && [title length]) ? 5.0 * scale : 0.0;
+    CGFloat contentWidth = imageSize.width + gap + textSize.width;
+    CGFloat x = floor(NSMidX(bounds) - contentWidth / 2.0);
+    if (image) {
+        NSRect imageRect = NSMakeRect(x, floor(NSMidY(bounds) - imageSize.height / 2.0),
+                                      imageSize.width, imageSize.height);
+        [image drawInRect:imageRect
+                 fromRect:NSZeroRect
+                operation:NSCompositeSourceOver
+                 fraction:1.0
+           respectFlipped:YES
+                    hints:nil];
+        x += imageSize.width + gap;
+    }
+    if ([title length]) {
+        [title drawAtPoint:NSMakePoint(x, floor(NSMidY(bounds) - textSize.height / 2.0))
+            withAttributes:attributes];
+    }
+}
+
+-(void)dealloc {
+    if (hoverTrackingArea) {
+        [self removeTrackingArea:hoverTrackingArea];
+        [hoverTrackingArea release];
+    }
+    [super dealloc];
 }
 
 @end
@@ -700,9 +804,9 @@ const NSInteger ATTACHMENT_SPACING = 15;
             title = emojiImage ? count : [NSString stringWithFormat:@"%@ %@", [DLTwemojiRenderer displayNameForEmoji:name], count];
         }
 
-        NSButton *button = [[NSButton alloc] initWithFrame:NSZeroRect];
+        NSButton *button = [[DLReactionButton alloc] initWithFrame:NSZeroRect];
         [button setAutoresizingMask:NSViewMaxYMargin];
-        [button setBezelStyle:NSRecessedBezelStyle];
+        [button setBordered:NO];
         [button setButtonType:NSPushOnPushOffButton];
         [button setFont:[NSFont systemFontOfSize:12 * displayScale]];
         [button setTitle:title];
@@ -1909,6 +2013,9 @@ const NSInteger ATTACHMENT_SPACING = 15;
     NSColor *background = [DLUtil nativeContentColor];
     [(NSView_BGColor *)self.view setBackgroundColor:background];
     [chatTextView setBackgroundColor:background];
+    NSEnumerator *buttonEnumerator = [reactionButtons objectEnumerator];
+    NSButton *button;
+    while ((button = [buttonEnumerator nextObject])) [button setNeedsDisplay:YES];
     [self.view setNeedsDisplay:YES];
 }
 
