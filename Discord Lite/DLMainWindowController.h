@@ -41,6 +41,9 @@
     // A DM to open once the Direct Messages list has been displayed.
     DLChannel *pendingDirectMessageChannel;
     NSString *pendingDirectMessageDraft;
+    // The channel being viewed was deleted; the next channel-list refresh
+    // should fall back to the server's first text channel.
+    BOOL pendingSelectionRecoveryAfterChannelDeletion;
 
     IBOutlet NSView_BGColor *messageEntryContainerView;
     IBOutlet NSView_BGColor *channelViewHeader;

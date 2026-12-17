@@ -55,6 +55,7 @@ static void DLSetSplitHoldingPriorityIfSupported(NSSplitView *splitView, float p
 -(void)setServerTitle:(NSString *)title;
 -(void)refreshThreadOutlineForServer:(DLServer *)server;
 -(void)selectChannel:(DLChannel *)channel;
+-(void)recoverSelectionAfterChannelListChangeInItems:(NSArray *)items;
 -(void)messageDisplayScaleDidChange:(NSNotification *)notification;
 -(void)dockBadgeInputsDidChange:(NSNotification *)notification;
 -(void)scheduleDockBadgeRefresh;
@@ -793,8 +794,18 @@ static void DLSetNeedsDisplayRecursively(NSView *view) {
 
 -(void)channelsDidChangeForServer:(DLServer *)server {
     if (![server isEqual:[[DLController sharedInstance] selectedServer]]) return;
+    BOOL recoverSelection = pendingSelectionRecoveryAfterChannelDeletion;
+    pendingSelectionRecoveryAfterChannelDeletion = NO;
     [self setServerTitle:[server name]];
-    [channelNavigationController displayChannelItems:[[DLController sharedInstance] channelsForServer:server]];
+    NSArray *items = [[DLController sharedInstance] channelsForServer:server];
+    [channelNavigationController displayChannelItems:items];
+    if (recoverSelection) [self recoverSelectionAfterChannelListChangeInItems:items];
+}
+
+// removeChannelWithID: deleted the channel being viewed; the refreshed list
+// for the same server follows and recovers the selection.
+-(void)selectedChannelWasDeleted:(DLChannel *)channel {
+    pendingSelectionRecoveryAfterChannelDeletion = YES;
 }
 
 -(void)serverWasRemoved:(DLServer *)server {
@@ -826,6 +837,26 @@ static void DLSetNeedsDisplayRecursively(NSView *view) {
         }
     }
     return nil;
+}
+
+// The channel being viewed was deleted. Like the official client, select the
+// server's first text channel; if none remains, show the empty state used
+// right after selecting a server instead of the deleted channel's messages.
+-(void)recoverSelectionAfterChannelListChangeInItems:(NSArray *)items {
+    if ([[DLController sharedInstance] selectedChannel]) return;
+    DLChannel *first = [self firstTextChannelInItems:items];
+    if (first) {
+        [self hideThreadBrowser];
+        [channelNavigationController selectChannelWithoutNotifying:first];
+        [self selectChannel:first];
+        return;
+    }
+    [self hideThreadBrowser];
+    [chatScrollView unregisterDraggedTypes];
+    [messageComposerController setEnabledForChannel:nil];
+    [messageComposerController reset];
+    [mainHeaderController setChannelTitle:nil topic:nil];
+    [messagePresentationController prepareForServerChange];
 }
 
 -(void)channelNavigationController:(DLChannelNavigationController *)controller

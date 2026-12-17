@@ -58,6 +58,22 @@ the DevLocal view capture remains useful for deterministic local regression.
 
 ## Recorded results
 
+### Mac OS X 10.6.8 / Xcode 4.2 — 2026-12-17
+
+#### Deleting the channel being viewed
+
+- Deleted a temporary text channel (`chdel-test`) while viewing it in
+  "イワシの缶詰". The chat header and message area switched to `#ルール`,
+  the server's first text channel, and the deleted channel disappeared from
+  the channel list, matching the official client. The empty "Select a
+  channel" fallback for a server with no text channel left was implemented
+  but not exercised on the device.
+- The channel-list selection highlight for `#ルール` was not visible on
+  screen because the row was scrolled out; the header and message switch
+  are the observed evidence.
+- Screenshots: `artifacts/snow-leopard/screenshots/chdel-01-launch.png`,
+  `artifacts/snow-leopard/screenshots/chdel-03-after-delete.png`.
+
 ### Mac OS X 10.6.8 / Xcode 4.2 — 2026-10-15
 
 #### User profile popout

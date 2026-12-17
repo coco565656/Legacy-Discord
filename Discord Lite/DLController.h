@@ -97,6 +97,8 @@ typedef enum {
 -(void)userNote:(NSString *)note didSaveForUser:(DLUser *)user error:(BOOL)error;
 // A channel was created or removed by this client.
 -(void)channelsDidChangeForServer:(DLServer *)server;
+// The channel being viewed was removed by this client; its selection is gone.
+-(void)selectedChannelWasDeleted:(DLChannel *)channel;
 // The user left the server (or it was removed).
 -(void)serverWasRemoved:(DLServer *)server;
 @end

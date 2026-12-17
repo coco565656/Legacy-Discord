@@ -1732,8 +1732,13 @@ static BOOL DLMuteEntryIsActive(NSDictionary *entry) {
         }
     }
     if ([[[selectedChannel channelID] description] isEqualToString:channelID]) {
+        // The channel being viewed is gone: tell the delegate so it can fall
+        // back to another channel when the refreshed list arrives.
+        DLChannel *deleted = [[selectedChannel retain] autorelease];
         [selectedChannel release];
         selectedChannel = nil;
+        if ([delegate respondsToSelector:@selector(selectedChannelWasDeleted:)])
+            [delegate selectedChannelWasDeleted:deleted];
     }
     [loadedChannels removeObjectForKey:channelID];
 }
