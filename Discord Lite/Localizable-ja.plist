@@ -368,6 +368,8 @@ CONNECTIONS
 	<string>このメッセージを%@にピン留めしてよろしいですか？</string>
 	<key>Hide Legacy Discord</key>
 	<string>Legacy Discord を隠す</string>
+	<key>Hide member list</key>
+	<string>メンバーリストを隠す</string>
 	<key>Hide Muted Channels</key>
 	<string>ミュートしたチャンネルを非表示</string>
 	<key>Hide Others</key>
@@ -894,6 +896,8 @@ CONNECTIONS
 	<string>ユーザー設定</string>
 	<key>Uses the first language in System Preferences &gt; Language &amp; Text.</key>
 	<string>システム環境設定の「言語とテキスト」の最上位の言語を使います。</string>
+	<key>View</key>
+	<string>表示</string>
 	<key>View profile</key>
 	<string>プロフィールを表示</string>
 	<key>View your profile</key>

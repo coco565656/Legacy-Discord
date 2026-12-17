@@ -168,7 +168,12 @@ const CGFloat MY_USER_AVATAR_RADIUS = 18.0f;
                                                         stickerItems:[DLReplayFixtureProvider composerStickerItems]];
     }
     if ([name isEqualToString:@"channel-members"]) {
-        [memberListController showOfflineReplayForServer:[DLReplayFixtureProvider serverForMembersFixture]];
+        DLServer *membersServer = [DLReplayFixtureProvider serverForMembersFixture];
+        [replayServer release];
+        replayServer = [membersServer retain];
+        [mainHeaderController setMembersEnabled:YES];
+        [memberListController showOfflineReplayForServer:membersServer];
+        [self syncMemberListMenuItemTitle];
     }
     if (profileNoteFixture) {
         [userProfileController showOfflineProfileNoteForUser:[DLReplayFixtureProvider profileNoteUser]
@@ -226,6 +231,9 @@ const CGFloat MY_USER_AVATAR_RADIUS = 18.0f;
                                                                composerView:messageEntryContainerView
                                                                toggleButton:[mainHeaderController memberToggleButton]];
     [memberListController setDelegate:self];
+    // The production nib has no View menu; the toggle item is built in code
+    // like the rest of the UI and bound to this window controller.
+    [self installMemberListMenuItem];
     [serversScrollView setDrawsBackground:YES];
     [serversScrollView setBackgroundColor:[DLUtil nativeServerRailColor]];
     [serversScrollView setAutohidesScrollers:YES];
@@ -428,8 +436,10 @@ const CGFloat MY_USER_AVATAR_RADIUS = 18.0f;
                                             showingDirectMessages:showingDM];
 }
 
--(void)mainHeaderControllerDidRequestMemberListToggle:(DLMainHeaderController *)controller {
+// Shared by the header toggle button and the View-menu item (Shift-Cmd-M).
+-(IBAction)toggleMemberList:(id)sender {
     DLServer *server = [[DLController sharedInstance] selectedServer];
+    if (!server) server = replayServer;
     if (!server || [server isEqual:[[DLController sharedInstance] myServerItem]]) {
         NSBeep();
         return;
@@ -441,11 +451,77 @@ const CGFloat MY_USER_AVATAR_RADIUS = 18.0f;
     [memberListController setVisible:![memberListController isVisible]
                               server:server
                              channel:[[DLController sharedInstance] selectedChannel]];
+    [self syncMemberListMenuItemTitle];
+}
+
+-(void)mainHeaderControllerDidRequestMemberListToggle:(DLMainHeaderController *)controller {
+    [self toggleMemberList:nil];
+}
+
+-(NSMenuItem *)memberListMenuItem {
+    NSMenu *mainMenu = [NSApp mainMenu];
+    if (!mainMenu) return nil;
+    NSEnumerator *menuEnumerator = [[mainMenu itemArray] objectEnumerator];
+    NSMenuItem *topItem;
+    while (topItem = [menuEnumerator nextObject]) {
+        NSEnumerator *itemEnumerator = [[[topItem submenu] itemArray] objectEnumerator];
+        NSMenuItem *item;
+        while (item = [itemEnumerator nextObject]) {
+            if ([item action] == @selector(toggleMemberList:)) return item;
+        }
+    }
+    return nil;
+}
+
+// Adds a View menu with the member-list toggle (Shift-Cmd-M) before the
+// Window menu. The nib predates this item, so it is created in code.
+-(void)installMemberListMenuItem {
+    NSMenu *mainMenu = [NSApp mainMenu];
+    if (!mainMenu) return;
+    if (![self memberListMenuItem]) {
+        NSMenu *viewMenu = [[[NSMenu alloc] initWithTitle:DLLocalizedString(@"View")] autorelease];
+        NSMenuItem *toggleItem = [[[NSMenuItem alloc] initWithTitle:DLLocalizedString(@"Show member list")
+                                                             action:@selector(toggleMemberList:)
+                                                      keyEquivalent:@"m"] autorelease];
+        [toggleItem setKeyEquivalentModifierMask:(NSShiftKeyMask | NSCommandKeyMask)];
+        [viewMenu addItem:toggleItem];
+        NSMenuItem *viewMenuItem = [[[NSMenuItem alloc] initWithTitle:DLLocalizedString(@"View")
+                                                               action:NULL keyEquivalent:@""] autorelease];
+        [viewMenuItem setSubmenu:viewMenu];
+        NSInteger insertionIndex = [mainMenu numberOfItems];
+        NSInteger index;
+        for (index = 0; index < [mainMenu numberOfItems]; index++) {
+            NSMenu *submenu = [[mainMenu itemAtIndex:index] submenu];
+            if (submenu && [submenu indexOfItemWithTarget:nil andAction:@selector(performMiniaturize:)] >= 0) {
+                insertionIndex = index;
+                break;
+            }
+        }
+        [mainMenu insertItem:viewMenuItem atIndex:insertionIndex];
+    }
+    [[self memberListMenuItem] setTarget:self];
+}
+
+// Keeps the View-menu title in step with the pane, whichever control toggled it.
+-(void)syncMemberListMenuItemTitle {
+    NSMenuItem *item = [self memberListMenuItem];
+    if (!item) return;
+    NSString *title = [memberListController isVisible] ? DLLocalizedString(@"Hide member list")
+                                                       : DLLocalizedString(@"Show member list");
+    if (![[item title] isEqualToString:title]) [item setTitle:title];
+}
+
+-(BOOL)validateMenuItem:(NSMenuItem *)item {
+    if ([item action] != @selector(toggleMemberList:)) return YES;
+    DLServer *server = [[DLController sharedInstance] selectedServer];
+    if (!server) server = replayServer;
+    return server != nil && ![server isEqual:[[DLController sharedInstance] myServerItem]];
 }
 
 -(IBAction)showThreadList:(id)sender {
     if ([messageSearchController isVisible]) [messageSearchController close];
     if ([memberListController isVisible]) [memberListController setVisible:NO server:nil channel:nil];
+    [self syncMemberListMenuItemTitle];
     [threadController showThreadList];
 }
 
@@ -474,6 +550,7 @@ const CGFloat MY_USER_AVATAR_RADIUS = 18.0f;
 -(void)messageSearchControllerWillShow:(DLMessageSearchController *)controller {
     [pinsController deactivate];
     if ([memberListController isVisible]) [memberListController setVisible:NO server:nil channel:nil];
+    [self syncMemberListMenuItemTitle];
 }
 
 -(void)messageSearchControllerDidClose:(DLMessageSearchController *)controller {
@@ -790,6 +867,7 @@ static void DLSetNeedsDisplayRecursively(NSView *view) {
     if ([memberListController isVisible]) {
         [memberListController setVisible:NO server:nil channel:nil];
     }
+    [self syncMemberListMenuItemTitle];
     [self hideThreadBrowser];
     [mainHeaderController setMembersEnabled:![server isEqual:[[DLController sharedInstance] myServerItem]]];
     [mainHeaderController setServerMenuEnabled:![server isEqual:[[DLController sharedInstance] myServerItem]]];
